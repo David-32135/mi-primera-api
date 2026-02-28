@@ -1,0 +1,71 @@
+const LinkedList = require("../structures/linked-list");
+
+class BacklogRepository {
+  constructor() {
+    this.list = new LinkedList();
+  }
+
+  addTask(task) {
+    this.list.insert(task);
+  }
+
+  getAll() {
+    return this.list.list();
+  }
+
+  getById(id) {
+    return this.list.find(id);
+  }
+
+  deleteById(id) {
+    return this.list.delete(id);
+  }
+}
+
+module.exports = BacklogRepository;
+
+
+const Stack = require("../structures/stack");
+
+class UndoRepository {
+  constructor() {
+    this.stack = new Stack();
+  }
+
+  push(action) {
+    this.stack.push(action);
+  }
+
+  pop() {
+    return this.stack.pop();
+  }
+
+  peek() {
+    return this.stack.peek();
+  }
+}
+
+module.exports = UndoRepository;
+
+const Queue = require("../structures/queue");
+
+class QueueRepository {
+  constructor() {
+    this.queue = new Queue();
+  }
+
+  enqueue(task) {
+    this.queue.enqueue(task);
+  }
+
+  dequeue() {
+    return this.queue.dequeue();
+  }
+
+  peek() {
+    return this.queue.peek();
+  }
+}
+
+module.exports = QueueRepository;
+

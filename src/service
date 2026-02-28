@@ -1,0 +1,120 @@
+const { v4: uuid } = require("uuid");
+const Task = require("../models/task.model");
+const Action = require("../models/action.model");
+
+class BacklogService {
+  constructor(backlogRepository, undoRepository) {
+    this.backlogRepository = backlogRepository;
+    this.undoRepository = undoRepository;
+  }
+
+  createTask(title) {
+    if (!title) {
+      throw { status: 400, message: "El título es requerido" };
+    }
+
+    const task = new Task(uuid(), title);
+    this.backlogRepository.addTask(task);
+
+    const action = new Action(`Se creó la tarea ${task.id}`);
+    this.undoRepository.push(action);
+
+    return task;
+  }
+
+  getAllTasks() {
+    return this.backlogRepository.getAll();
+  }
+
+  getTaskById(id) {
+    const task = this.backlogRepository.getById(id);
+    if (!task) {
+      throw { status: 404, message: "Tarea no encontrada" };
+    }
+    return task;
+  }
+
+  deleteTask(id) {
+    const deleted = this.backlogRepository.deleteById(id);
+    if (!deleted) {
+      throw { status: 404, message: "Tarea no encontrada" };
+    }
+
+    const action = new Action(`Se eliminó la tarea ${id}`);
+    this.undoRepository.push(action);
+  }
+}
+
+module.exports = BacklogService;
+
+const Action = require("../models/action.model");
+
+class UndoService {
+  constructor(undoRepository) {
+    this.undoRepository = undoRepository;
+  }
+
+  pushAction(description) {
+    if (!description) {
+      throw { status: 400, message: "La descripción es requerida" };
+    }
+
+    const action = new Action(description);
+    this.undoRepository.push(action);
+    return action;
+  }
+
+  peekAction() {
+    const action = this.undoRepository.peek();
+    if (!action) {
+      throw { status: 404, message: "No hay acciones en la pila" };
+    }
+    return action;
+  }
+
+  popAction() {
+    const action = this.undoRepository.pop();
+    if (!action) {
+      throw { status: 404, message: "No hay acciones para deshacer" };
+    }
+    return action;
+  }
+}
+
+module.exports = UndoService;
+
+class QueueService {
+  constructor(queueRepository, backlogRepository) {
+    this.queueRepository = queueRepository;
+    this.backlogRepository = backlogRepository;
+  }
+
+  enqueueTask(taskId) {
+    const task = this.backlogRepository.getById(taskId);
+
+    if (!task) {
+      throw { status: 404, message: "Tarea no encontrada" };
+    }
+
+    this.queueRepository.enqueue(task);
+    return task;
+  }
+
+  peekNext() {
+    const next = this.queueRepository.peek();
+    if (!next) {
+      throw { status: 404, message: "No hay tareas en la cola" };
+    }
+    return next;
+  }
+
+  dequeueTask() {
+    const task = this.queueRepository.dequeue();
+    if (!task) {
+      throw { status: 404, message: "No hay tareas para procesar" };
+    }
+    return task;
+  }
+}
+
+module.exports = QueueService;
